@@ -1,0 +1,3 @@
+# Recommended local environment (incl. notebooks, tests and METR-LA HDF5 support)
+# Select CPU/CUDA PyTorch wheels for your hardware at https://pytorch.org/get-started/locally/
+-e .[all]

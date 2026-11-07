@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traffic-gsp-online-gcn-lstm"
+version = "0.2.0"
+description = "Reproducible research workflows for two-loop online Graph-GCN-LSTM traffic forecasting and optional GSP-aware data augmentation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{name = "Project Contributors"}]
+keywords = ["traffic-forecasting", "gcn", "lstm", "graph-signal-processing", "online-learning", "augmentation"]
+dependencies = [
+ "numpy>=1.24,<3",
+ "pandas>=2.0,<3",
+ "scipy>=1.11,<2",
+ "torch>=2.2,<3",
+ "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+notebooks = ["matplotlib>=3.7,<4", "jupyterlab>=4,<5", "ipykernel>=6,<8"]
+metr = ["tables>=3.9,<4"]
+dev = ["pytest>=8,<10", "nbformat>=5.9,<6", "matplotlib>=3.7,<4"]
+all = ["matplotlib>=3.7,<4", "jupyterlab>=4,<5", "ipykernel>=6,<8",
+       "tables>=3.9,<4", "pytest>=8,<10", "nbformat>=5.9,<6"]
+
+[project.scripts]
+traffic-prepare = "traffic_gsp.prepare:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

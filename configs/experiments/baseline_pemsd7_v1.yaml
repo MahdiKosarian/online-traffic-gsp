@@ -1,0 +1,5 @@
+seed: 42
+experiment: {name: primary_pemsd7_v1, output_dir: results/baseline_pemsd7_v1}
+dataset: {prepared: data/processed/PeMSD7_prepared.npz}
+model: {version: v1, hidden_size: 32}
+training: {window: 12, block_size: 6, learning_rate: 0.001, epochs: 25, device: auto}

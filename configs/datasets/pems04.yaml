@@ -1,0 +1,2 @@
+prepared: data/processed/PEMSD04_C2_prepared.npz
+# Channel 2 is the choice in the uploaded notebook; confirm feature semantics.
