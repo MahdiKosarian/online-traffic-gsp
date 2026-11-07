@@ -31,21 +31,64 @@ Most spatio-temporal graph neural networks for traffic forecasting rely on offli
 
 ### Core Methodology
 
-At each streaming step, given the lookback window $X_{\text{win}} \in \mathbb{R}^{\text{WINDOW} \times N}$ and the previous one-step innovation $\varepsilon \in \mathbb{R}^{1 \times N}$:
+At each streaming step, given the lookback window $X_{\text{win}} \in \mathbb{R}^{\text{WINDOW} \times N}$ and the previous one-step innovation $\varepsilon \in \mathbb{R}^{1 \times N}$, three graphs are built:
 
-* **Static, Temporal, and Innovation Graphs:**
-  * **Static Graph ($A_s$):** Precomputed from pairwise sensor distances $D$ using a Gaussian kernel with $\sigma_A = \operatorname{median}(D_{D>0})$ and a zeroed diagonal.
-  * **Temporal Graph ($A_d$):** Computed at each step from $X_{\text{win}}$ via $\ell_2$-normalized pairwise sensor cosine similarity with a zeroed diagonal.
-  * **Innovation Graph ($A_e$):** Standardizes $\varepsilon$ and applies $\tanh$ to obtain bounded sensor-level innovations $e_1 = \tanh\left(\frac{\varepsilon}{\operatorname{std}(\varepsilon) + \epsilon}\right) \in [-1, 1]^N$. Frobenius-normalized node-level error ($\hat{D} = \operatorname{diag}(e_1)/\|D\|_F$) and zero-diagonal cross-sensor error coupling ($\hat{C} = (e_1 e_1^T - \operatorname{diag}(e_1^2))/\|C\|_F$) are combined via $\rho = \sigma(\rho_{\text{raw}}) \in [0, 1]$:
-    $$A_e = \rho \hat{D} + (1 - \rho) \hat{C}$$
-* **Graph Fusion (`v1`–`v5`):** Component graphs are Frobenius-normalized ($\hat{A}_s, \hat{A}_d, \hat{A}_e$). In the primary **Sum Model (`v5`)**, softmax weights $(\alpha, \beta, \nu)$ form a convex combination:
-  $$A_{\text{fused}} = \alpha \hat{A}_s + \beta \hat{A}_d + \nu \hat{A}_e \quad (\alpha + \beta + \nu = 1)$$
-  *(Alternatively, `v4` modulates $A_{\text{base}} = \alpha \hat{A}_s + (1-\alpha)\hat{A}_d$ via $A_{\text{fused}} = A_{\text{base}} \odot (1 + \lambda A_e)$, while `v1`–`v3` use $A_s$, $A_d$, or $A_e$ individually).*
-* **Spatial-Temporal Prediction & Two-Loop Update:** A lightweight diagonal GCN reweights $A_{\text{fused}}$ with learnable sensor weights $W = \operatorname{diag}(w)$ and blends the filtered signal with raw inputs via $\eta \in [0, 1]$ ($Z = \eta W A_{\text{fused}} W X_{\text{win}}^T + (1 - \eta) X_{\text{win}}^T$). A 1-layer LSTM (`hidden_size = 32`, hidden state detached between steps) and linear layer project $Z$ to the one-step forecast $\hat{y}$. Upon observing $y_{\text{true}}$, the innovation $\varepsilon \leftarrow \hat{y} - y_{\text{true}}$ updates immediately for the next step's graph, while the MSE loss is accumulated over `F_BLOCK` steps before executing a single optimizer update.
+* **Static Graph ($A_s$):** Precomputed from pairwise sensor distances $D$ using a Gaussian kernel with bandwidth $\sigma_A = \mathrm{median}\{D_{ij} : D_{ij} \gt 0\}$ and a zeroed diagonal.
+* **Temporal Graph ($A_d$):** Computed at each step from $X_{\text{win}}$ via $\ell_2$-normalized pairwise sensor cosine similarity with a zeroed diagonal.
+* **Innovation Graph ($A_e$):** Built from the previous one-step error, as defined below.
+
+**Innovation graph.** The innovation is standardized and squashed with $\tanh$ to obtain bounded sensor-level innovations:
+
+$$
+e_1 = \tanh\left(\frac{\varepsilon}{\mathrm{std}(\varepsilon) + \epsilon}\right) \in [-1, 1]^N
+$$
+
+A node-level error term and a zero-diagonal cross-sensor coupling term are each Frobenius-normalized:
+
+$$
+\hat{D}_e = \frac{\mathrm{diag}(e_1)}{\lVert \mathrm{diag}(e_1) \rVert_F},
+\qquad
+\hat{C}_e = \frac{e_1 e_1^{\top} - \mathrm{diag}(e_1^{2})}{\lVert e_1 e_1^{\top} - \mathrm{diag}(e_1^{2}) \rVert_F}
+$$
+
+and combined through a learnable gate $\rho = \sigma(\rho_{\text{raw}}) \in [0, 1]$:
+
+$$
+A_e = \rho \, \hat{D}_e + (1 - \rho) \, \hat{C}_e
+$$
+
+**Graph fusion (`v1`–`v5`).** The component graphs are Frobenius-normalized, giving $\hat{A}_s$, $\hat{A}_d$ and $\hat{A}_e$. In the primary **Sum Model (`v5`)**, softmax weights $(\alpha, \beta, \nu)$ form a convex combination:
+
+$$
+A_{\text{fused}} = \alpha \hat{A}_s + \beta \hat{A}_d + \nu \hat{A}_e,
+\qquad \alpha + \beta + \nu = 1
+$$
+
+Alternatively, `v4` modulates the static/temporal base graph with the innovation graph:
+
+$$
+A_{\text{base}} = \alpha \hat{A}_s + (1 - \alpha) \hat{A}_d,
+\qquad
+A_{\text{fused}} = A_{\text{base}} \odot \left(1 + \lambda A_e\right)
+$$
+
+while `v1`–`v3` use $A_s$, $A_d$, or $A_e$ individually.
+
+**Spatial-temporal prediction and two-loop update.** A lightweight diagonal GCN reweights $A_{\text{fused}}$ with learnable sensor weights $W = \mathrm{diag}(w)$ and blends the filtered signal with the raw inputs via $\eta \in [0, 1]$:
+
+$$
+Z = \eta \, W A_{\text{fused}} W X_{\text{win}}^{\top} + (1 - \eta) \, X_{\text{win}}^{\top}
+$$
+
+A 1-layer LSTM (`hidden_size = 32`, hidden state detached between steps) and a linear layer project $Z$ to the one-step forecast $\hat{y}$. Upon observing $y_{\text{true}}$, the innovation $\varepsilon \leftarrow \hat{y} - y_{\text{true}}$ is updated immediately for the next step's graph, while the MSE loss is accumulated over `F_BLOCK` steps before a single optimizer update.
 
 **Outer Loop — Block-Averaged Backpropagation (After Every `F_BLOCK` Predictions):**
 Once all `F_BLOCK` sequential one-step predictions in block $b$ have been made:
-$$\mathcal{L}_{\text{block}} = \frac{1}{F_{\text{BLOCK}}} \sum_{f=0}^{F_{\text{BLOCK}}-1} \mathcal{L}_f$$
+
+$$
+\mathcal{L}_{\text{block}} = \frac{1}{F_{\text{BLOCK}}} \sum_{f=0}^{F_{\text{BLOCK}}-1} \mathcal{L}_f
+$$
+
 A single `block_loss.backward()` pass is executed, gradients are clipped (`max_norm = 5.0`), and `optimizer.step()` (Adam, `lr = 1e-3`) updates all model weights and fusion/gating parameters simultaneously.
 
 
