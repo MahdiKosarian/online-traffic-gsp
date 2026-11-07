@@ -29,6 +29,12 @@ Most spatio-temporal graph neural networks for traffic forecasting rely on offli
 * **Inner Loop:** Predicts $\hat{x}(k+1)$ from the last `WINDOW` samples, observes $x(k+1)$, immediately updates the innovation graph with the one-step error, and slides the window.
 * **Outer Loop (Every `F_BLOCK` Steps):** Backpropagates the mean loss over `F_BLOCK` sequential predictions once to update all model parameters.
 
+<p align="center">
+  <img src="images/DiagramV5.jpg" alt="Figure 1: Flowchart of the Two-Loop Online Innovation-Driven Adaptive Graph-LSTM for streaming traffic forecasting" width="500">
+  <br>
+  <em>Figure 1: Flowchart of the Two-Loop Online Innovation-Driven Adaptive Graph-LSTM for streaming traffic forecasting.</em>
+</p>
+
 ### Core Methodology
 
 At each streaming step, given the lookback window $X_{\text{win}} \in \mathbb{R}^{\text{WINDOW} \times N}$ and the previous one-step innovation $\varepsilon \in \mathbb{R}^{1 \times N}$, three graphs are built:
@@ -54,7 +60,7 @@ $$
 and combined through a learnable gate $\rho = \sigma(\rho_{\text{raw}}) \in [0, 1]$:
 
 $$
-A_e = \rho \, \hat{D}_e + (1 - \rho) \, \hat{C}_e
+A_e = \rho \ \hat{D}_e + (1 - \rho) \ \hat{C}_e
 $$
 
 **Graph fusion (`v1`–`v5`).** The component graphs are Frobenius-normalized, giving $\hat{A}_s$, $\hat{A}_d$ and $\hat{A}_e$. In the primary **Sum Model (`v5`)**, softmax weights $(\alpha, \beta, \nu)$ form a convex combination:
@@ -77,7 +83,7 @@ while `v1`–`v3` use $A_s$, $A_d$, or $A_e$ individually.
 **Spatial-temporal prediction and two-loop update.** A lightweight diagonal GCN reweights $A_{\text{fused}}$ with learnable sensor weights $W = \mathrm{diag}(w)$ and blends the filtered signal with the raw inputs via $\eta \in [0, 1]$:
 
 $$
-Z = \eta \, W A_{\text{fused}} W X_{\text{win}}^{\top} + (1 - \eta) \, X_{\text{win}}^{\top}
+Z = \eta \ W A_{\text{fused}} W X_{\text{win}}^{\top} + (1 - \eta) \ X_{\text{win}}^{\top}
 $$
 
 A 1-layer LSTM (`hidden_size = 32`, hidden state detached between steps) and a linear layer project $Z$ to the one-step forecast $\hat{y}$. Upon observing $y_{\text{true}}$, the innovation $\varepsilon \leftarrow \hat{y} - y_{\text{true}}$ is updated immediately for the next step's graph, while the MSE loss is accumulated over `F_BLOCK` steps before a single optimizer update.
