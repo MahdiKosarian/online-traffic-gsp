@@ -161,8 +161,7 @@ python scripts/prepare_data.py pemsd7 \
 
 The resulting NPZ has `X_norm` `(T,N)`, `distance` `(N,N)`,
 `speeds_mean`, and `speeds_std`. The preparation code fixes the undefined `N`
-found in the original PeMSD7 preparation notebook. Other prep commands and
-sensor/feature caveats are in [DATASETS.md](docs/DATASETS.md).
+found in the original PeMSD7 preparation notebook.
 
 ## 1. MAIN: run the primary research method
 
@@ -214,8 +213,7 @@ and a JSON provenance manifest to `results/augmentation_audit/`.
 
 **Important:** GSP acceptance is a heuristic comparison to statistics of the
 training days, *not a physical validity proof*. Use only training subsets to
-fit these generators if you later introduce held-out evaluation. See
-[AUGMENTATION.md](docs/AUGMENTATION.md).
+fit these generators if you later introduce held-out evaluation.
 
 ## 3. OPTIONAL: extended augmented training with checkpoints
 
@@ -263,8 +261,7 @@ python scripts/evaluate.py \
 ```
 
 If evaluating the same prepared dataset used for learning, the reported score
-is **in-sample**. See [EXPERIMENTS.md](docs/EXPERIMENTS.md) for publication
-methodology and chronological test split recommendations.
+is **in-sample**.
 
 ## Reproduce with Colab
 
@@ -273,14 +270,8 @@ methodology and chronological test split recommendations.
 Drive paths and `google.colab` imports; they aren't the new recommended local
 entry points. For the refactored workflow in Colab, mount Drive, clone this
 repo, `pip install -e .`, edit the YAML data/output paths to Drive locations,
-and run the corresponding `scripts/*.py` commands. See
-[COLAB.md](docs/COLAB.md).
+and run the corresponding `scripts/*.py` commands.
 
 ## Cite, license and attribution
 
-If publishing a paper, add a BibTeX entry and study-specific dataset citations
-before release. See [TRACEABILITY.md](docs/TRACEABILITY.md) for the mapping
-from uploaded notebooks to Python modules. `LICENSE` is currently MIT (a conventional default inherited
-from the initial prepared repository); **confirm that you own rights to publish
-all included code under this license**. Do not publicly commit private datasets,
-Drive credentials or licensed third-party data. See [PUSH_TO_GITHUB.md](docs/PUSH_TO_GITHUB.md).
+--PLACEHOLDER--
