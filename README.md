@@ -1,19 +1,14 @@
 # Innovation-Driven Adaptive Graph-LSTM for Online Traffic Forecasting · Research Repository
 
-**Official research repository for the manuscript:**  
-*"Innovation-Driven Adaptive Graph-LSTM for Online Traffic Forecasting"* — **Submitted to IEEE Access (Under Review)**
-
-**Authors:** F. Torkamani Azar, and (in alphabetical order) A. R. Karimpour, M. M. Kosarian, and A. H. Nazari
+**Official implementation repository for the manuscript:**  
+[*"Innovation-Driven Adaptive Graph-LSTM for Online Traffic Forecasting"*](https://doi.org/10.1109/ACCESS.2026.3769624) — **Accepted in IEEE Access**  
+  
+**Authors:** F. Torkamani Azar, A. R. Karimpour\*, M. M. Kosarian\*, and A. H. Nazari\*  
+*\* Equal contribution (listed in alphabetical order).*
 
 **Primary research:** two-loop online one-step traffic prediction with static,
-temporal and innovation graphs on PeMSD7. **Secondary research:** graph-aware
-traffic-day augmentation, GSP sanity checks, and resumable extended training.
-
-This repository is an organized extraction of the **new primary notebook**
-`Online_GCNLSTM_PeMSD7_twoloop.ipynb` provided by the researcher. The older
-`online-gcnlstm-pemsd7-twoloop-augmented-GSP-DRIVE-RESUMABLE(1).ipynb`
-provides *optional* augmentation and extension ideas. All five uploaded original
-notebooks are preserved (outputs cleared) under [`notebooks/legacy/`](notebooks/legacy/).
+temporal and innovation graphs on PeMSD7.  
+**Secondary research:** graph-aware traffic-day augmentation, GSP sanity checks, and resumable extended training.
 
 > **Research status:** This is runnable research source code, not an independently
 > reproduced scientific result. Real PeMSD7/METR-LA/PeMSD04 files and trained
@@ -274,4 +269,21 @@ and run the corresponding `scripts/*.py` commands.
 
 ## Cite, license and attribution
 
---PLACEHOLDER--
+### Citation
+If you find this work or code useful in your research, please cite our paper:
+
+```bibtex
+@article{torkamaniazar2026innovation,
+  author  = {Torkamani Azar, F. and Karimpour, A. R. and Kosarian, M. M. and Nazari, A. H.},
+  title   = {Innovation-Driven Adaptive Graph-LSTM for Online Traffic Forecasting},
+  journal = {IEEE Access},
+  year    = {2026},
+  doi     = {10.1109/ACCESS.2026.3769624}
+}
+```
+
+### License
+This repository is released under the [MIT License](LICENSE). See the `LICENSE` file for details.
+
+### Attribution
+If you build upon or adapt this codebase, please retain the original license notice and credit the paper above (DOI: [10.1109/ACCESS.2026.3769624](https://doi.org/10.1109/ACCESS.2026.3769624)).
